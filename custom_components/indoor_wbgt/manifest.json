@@ -1,0 +1,15 @@
+{
+  "domain": "indoor_wbgt",
+  "name": "Indoor WBGT Monitor",
+  "version": "0.9.8",
+  "config_flow": true,
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "dependencies": [],
+  "requirements": [],
+  "codeowners": [
+    "@TetsuyaNishimaki"
+  ],
+  "documentation": "https://github.com/HydraVision-JP/indoor-wbgt#readme",
+  "issue_tracker": "https://github.com/HydraVision-JP/indoor-wbgt/issues"
+}

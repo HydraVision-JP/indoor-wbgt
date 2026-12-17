@@ -1,0 +1,94 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Indoor WBGT setup",
+        "description": "Confirm environmental applicability and select sensors.",
+        "data": {
+          "name": "Room name",
+          "temperature": "Temperature sensor",
+          "humidity": "Humidity sensor",
+          "connection": "Optional connection sensor (on = connected)",
+          "applicable": "Confirm suitable indoor environment (no sunlight or radiant heat, weak airflow)",
+          "timeout": "Maximum report age (seconds; provisional)"
+        }
+      },
+      "reconfigure": {
+        "title": "Change input sensors",
+        "description": "Clear the optional connection sensor to remove it. Review the device pairing before saving.",
+        "data": {
+          "temperature": "Temperature sensor",
+          "humidity": "Humidity sensor",
+          "connection": "Optional connection sensor (on = connected)"
+        }
+      },
+      "review_same": {
+        "title": "Review input sensors",
+        "description": "Both sensors belong to the same Home Assistant device.\n\nTemperature · `{temperature}`\n\nHumidity · `{humidity}`\n\nConnection · `{connection}`\n\nAfter a change, both sensors must report again."
+      },
+      "review_separate": {
+        "title": "Review input sensors",
+        "description": "These are separate Home Assistant devices. Their reports are checked independently.\n\nTemperature · `{temperature}`\n\nHumidity · `{humidity}`\n\nConnection · `{connection}`\n\nAfter a change, both sensors must report again."
+      },
+      "review_unknown": {
+        "title": "Review input sensors",
+        "description": "Device pairing is unknown. Each input will be checked independently.\n\nTemperature · `{temperature}`\n\nHumidity · `{humidity}`\n\nConnection · `{connection}`\n\nAfter a change, both sensors must report again."
+      }
+    },
+    "error": {
+      "same_entity": "Select distinct sensors",
+      "invalid_name": "Enter a room name",
+      "invalid_timeout": "Report age must be 60–86400 seconds.",
+      "missing_source": "Select an existing sensor.",
+      "wrong_unit": "Choose °C or °F for temperature and % for humidity."
+    },
+    "abort": {
+      "sources_changed": "The inputs changed during review. Select the sensors again."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Monitoring settings",
+        "data": {
+          "applicable": "Confirm suitable indoor environment (no sunlight or radiant heat, weak airflow)",
+          "timeout": "Maximum report age (seconds; provisional)"
+        }
+      }
+    },
+    "error": {
+      "invalid_timeout": "Report age must be 60–86400 seconds."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "wbgt": {
+        "name": "Estimated WBGT"
+      },
+      "status": {
+        "name": "Data status",
+        "state": {
+          "valid": "Valid",
+          "input_unavailable": "Input unavailable",
+          "invalid_input": "Invalid input",
+          "invalid_unit": "Invalid unit",
+          "waiting": "Waiting for fresh reports",
+          "stale": "Report not confirmed",
+          "outside_range": "Outside estimation range",
+          "above_range": "High temperature / above range",
+          "not_applicable": "Not applicable"
+        }
+      },
+      "guideline": {
+        "name": "WBGT guideline",
+        "state": {
+          "caution": "Caution",
+          "warning": "Warning",
+          "severe_warning": "Severe warning",
+          "danger": "Danger",
+          "not_assessed": "Not assessed"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "室内WBGT設定",
+        "description": "室内の適用条件とセンサーを確認してください。",
+        "data": {
+          "name": "部屋名",
+          "temperature": "温度センサー",
+          "humidity": "湿度センサー",
+          "connection": "接続センサー（任意、on＝接続中）",
+          "applicable": "適用条件を満たす室内であることを確認（日射・放射熱なし、弱い気流）",
+          "timeout": "最終報告からの許容秒数（暫定値）"
+        }
+      },
+      "reconfigure": {
+        "title": "入力センサーの変更",
+        "description": "接続センサーを外すには選択を解除してください。次の画面で登録先を確認できます。",
+        "data": {
+          "temperature": "温度センサー",
+          "humidity": "湿度センサー",
+          "connection": "接続センサー（任意、on＝接続中）"
+        }
+      },
+      "review_same": {
+        "title": "入力センサーの確認",
+        "description": "温度と湿度は同じHAデバイスの登録です。\n\n温度 · `{temperature}`\n\n湿度 · `{humidity}`\n\n接続 · `{connection}`\n\n変更後は両方の再報告を待ちます。"
+      },
+      "review_separate": {
+        "title": "入力センサーの確認",
+        "description": "HAでは別々のデバイスです。各センサーの報告を個別に確認します。\n\n温度 · `{temperature}`\n\n湿度 · `{humidity}`\n\n接続 · `{connection}`\n\n変更後は両方の再報告を待ちます。"
+      },
+      "review_unknown": {
+        "title": "入力センサーの確認",
+        "description": "HAのデバイス情報が不足しています。各センサーの報告を個別に確認します。\n\n温度 · `{temperature}`\n\n湿度 · `{humidity}`\n\n接続 · `{connection}`\n\n変更後は両方の再報告を待ちます。"
+      }
+    },
+    "error": {
+      "same_entity": "異なるセンサーを選択してください",
+      "invalid_name": "部屋名を入力してください",
+      "invalid_timeout": "報告許容時間は60〜86400秒で指定してください。",
+      "missing_source": "登録済みのセンサーを選択してください。",
+      "wrong_unit": "温度は℃または℉、湿度は％のセンサーを選択してください。"
+    },
+    "abort": {
+      "sources_changed": "確認中に入力元が変わりました。もう一度選択してください。"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "判定設定",
+        "data": {
+          "applicable": "適用条件を満たす室内であることを確認（日射・放射熱なし、弱い気流）",
+          "timeout": "最終報告からの許容秒数（暫定値）"
+        }
+      }
+    },
+    "error": {
+      "invalid_timeout": "報告許容時間は60〜86400秒で指定してください。"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "wbgt": {
+        "name": "推定WBGT"
+      },
+      "status": {
+        "name": "データ状態",
+        "state": {
+          "valid": "有効",
+          "input_unavailable": "センサー取得不可",
+          "invalid_input": "入力値異常",
+          "invalid_unit": "単位異常",
+          "waiting": "更新確認待ち",
+          "stale": "更新未確認",
+          "outside_range": "推定範囲外",
+          "above_range": "高温・推定範囲超過",
+          "not_applicable": "適用対象外"
+        }
+      },
+      "guideline": {
+        "name": "学会WBGT区分",
+        "state": {
+          "caution": "注意",
+          "warning": "警戒",
+          "severe_warning": "厳重警戒",
+          "danger": "危険",
+          "not_assessed": "判定不能"
+        }
+      }
+    }
+  }
+}
