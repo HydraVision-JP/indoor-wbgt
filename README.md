@@ -1,14 +1,26 @@
 # Indoor WBGT Monitor
 
-**v0.9.8 · Preview / 事前検証版** · [Dashboard card / カード](https://github.com/HydraVision-JP/indoor-wbgt-card)
+**v1.0.0 · Home Assistant** · [Optional dashboard card / 専用カード（任意）](https://github.com/HydraVision-JP/indoor-wbgt-card)
+
+Product support / 製品のお問い合わせ　[info@hydravisio.jp](mailto:info@hydravisio.jp)
+
+At 31 °C, increasing relative humidity from 25% to 70% raises the estimated WBGT from 22 to 28. Indoor WBGT Monitor uses the two sensors you already have in Home Assistant to show how conditions change in each room.
+
+室温が同じ31℃でも、相対湿度が25%から70%に上がると、推定WBGTは22（注意）から28（厳重警戒）に変わります。Home Assistantの温湿度センサーを使って、部屋ごとの違いを確認できます。
+
+Simulated readings on the optional card · 専用カードの表示例（模擬データ）
+
+<img src="https://github.com/HydraVision-JP/indoor-wbgt-card/releases/download/v1.0.0/en-living-room.png" width="320" alt="Living room with a current estimate of 26 and a 24-hour peak of 27"> <img src="https://github.com/HydraVision-JP/indoor-wbgt-card/releases/download/v1.0.0/ja-living-room.png" width="320" alt="リビングの推定WBGTは26、過去24時間の最高値は27">
 
 HydraVision's own code is licensed under the MIT License. The 340 values in `engine.py` → `TABLE` are excluded. Keep `LICENSE` and [TABLE_TERMS.md](TABLE_TERMS.md) with the integration.
 
 自社開発コードにはMITライセンスを適用します。`engine.py` の `TABLE` 340点は対象外です。導入時は `LICENSE` と [TABLE_TERMS.md](TABLE_TERMS.md) を含む統合フォルダー全体をコピーしてください。
 
-Estimate indoor WBGT locally from two existing Home Assistant sensors. One room creates three entities for data status, guideline category and the estimated index. No cloud account, alarms or appliance control. The companion dashboard card is optional.
+The integration calculates WBGT locally and creates three entities per room for data status, guideline category and the estimated index. It needs no additional cloud account. The dashboard card is optional. There are no built-in alarms or appliance controls.
 
 ## Setup
+
+Download the [integration ZIP](https://github.com/HydraVision-JP/indoor-wbgt/releases) and extract it.
 
 1. Back up Home Assistant. For a manual installation, copy `custom_components/indoor_wbgt` into the configuration directory under `custom_components`. Restart Home Assistant.
 2. In Settings → Devices & services → Add integration, choose **Indoor WBGT Monitor**. Enter a room name, select distinct temperature (°C or °F) and relative humidity (%) sensors and optionally a connectivity binary sensor (on means connected).
@@ -24,6 +36,8 @@ This is an estimate, not a measured WBGT or a guarantee of safety. The four cate
 ## 日本語
 
 室内の温度と相対湿度から暑さ指数をローカルで推定し、部屋ごとにデータ状態、学会WBGT区分、推定WBGTを表示します。警報と機器制御は含みません。専用カードは任意です。
+
+[統合のZIP](https://github.com/HydraVision-JP/indoor-wbgt/releases)をダウンロードして展開します。
 
 1. HAをバックアップし、手動導入では設定ディレクトリの `custom_components` に `indoor_wbgt` フォルダーをコピーして再起動します。
 2. 設定 → デバイスとサービス → 統合を追加で Indoor WBGT Monitor を選択します。部屋名、温度（℃または℉）、相対湿度（％）を指定します。接続センサーは任意です。オンを接続と扱います。
@@ -47,6 +61,12 @@ In Settings → Devices & services → Indoor WBGT Monitor, open the room’s me
 更新前に設定と旧版を退避し、統合フォルダーを新版に入れ替えて再起動します。両センサーの再報告後に部屋名と出力を確認してください。入力が新鮮でも範囲外なら推定WBGTは `unknown`、入力取得不可なら `unavailable` になります。自動化ではデータ状態が `valid` かつ推定値が数値であることを確認してください。
 
 Back up the configuration and previous version, replace the integration folder and restart. After both inputs report, check the room and outputs. For automations, require a `valid` data status and a numeric estimate.
+
+## Removal / 削除
+
+Check automations that use the outputs. Remove the room’s cards, then remove its entry in Settings → Devices & services → Indoor WBGT Monitor. Only remove the integration folder and restart Home Assistant after removing every room.
+
+出力を使う自動化を確認し、対象の部屋のカードを削除します。「設定 → デバイスとサービス → Indoor WBGT Monitor」でその部屋の登録を削除します。統合フォルダーを削除して再起動するのは、すべての部屋の登録を削除した場合だけです。
 
 ## 参照表 / Lookup table
 

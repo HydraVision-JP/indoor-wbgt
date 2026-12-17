@@ -1,7 +1,7 @@
 {
   "domain": "indoor_wbgt",
   "name": "Indoor WBGT Monitor",
-  "version": "0.9.8",
+  "version": "1.0.0",
   "config_flow": true,
   "integration_type": "device",
   "iot_class": "local_polling",
