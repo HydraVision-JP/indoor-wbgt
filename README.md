@@ -2,7 +2,7 @@
 
 **v1.0.0 · Home Assistant** · [Optional dashboard card / 専用カード（任意）](https://github.com/HydraVision-JP/indoor-wbgt-card)
 
-Product support / 製品のお問い合わせ　[info@hydravisio.jp](mailto:info@hydravisio.jp)
+Product support / 製品のお問い合わせ　[info@hydravision.jp](mailto:info@hydravision.jp)
 
 At 31 °C, increasing relative humidity from 25% to 70% raises the estimated WBGT from 22 to 28. Indoor WBGT Monitor uses the two sensors you already have in Home Assistant to show how conditions change in each room.
 
