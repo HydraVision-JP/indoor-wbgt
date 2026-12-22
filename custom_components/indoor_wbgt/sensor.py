@@ -8,7 +8,7 @@ from .engine import STATUS, LEVELS
 async def async_setup_entry(hass,entry,async_add_entities):
     c=hass.data[DOMAIN][entry.entry_id]
     async_add_entities([MonitorSensor(c,entry,key,opts) for key,opts in
-                        (("wbgt",None),("status",STATUS),("guideline",LEVELS))])
+                        (("wbgt",None),("status",STATUS),("guideline",LEVELS),("di",None))])
 class MonitorSensor(CoordinatorEntity,SensorEntity):
     _attr_has_entity_name=True
     def __init__(self,coordinator,entry,key,opts):
@@ -20,7 +20,7 @@ class MonitorSensor(CoordinatorEntity,SensorEntity):
             manufacturer="HydraVision",model="Indoor WBGT Monitor")
         if opts is None:
             self._attr_icon="mdi:gauge"
-            self._attr_suggested_display_precision=0
+            self._attr_suggested_display_precision = 1 if key == "di" else 0
             self._attr_state_class=SensorStateClass.MEASUREMENT
         else:
             self._attr_device_class=SensorDeviceClass.ENUM
@@ -35,6 +35,9 @@ class MonitorSensor(CoordinatorEntity,SensorEntity):
     def available(self):
         if not super().available:
             return False
+        if self.key == "di":
+            result = self.coordinator.data["result"]
+            return result.di is not None or result.status == "above_range"
         if self.key != "wbgt":
             return True
         result = self.coordinator.data["result"]

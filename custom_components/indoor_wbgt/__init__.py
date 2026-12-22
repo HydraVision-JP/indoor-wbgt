@@ -37,11 +37,12 @@ async def async_setup_entry(hass, entry):
         health = diagnostics(now, temperature, humidity, cfg["timeout"],
                              connected, device_ids, startup.confirmed)
         # Keep a numeric snapshot so the card can reject mixed entity updates.
-        if result.wbgt is not None:
+        if result.wbgt is not None or result.di is not None:
             health.update(evaluated_temperature=numeric(temperature.value),
                           evaluated_unit=temperature.unit,
                           evaluated_humidity=numeric(humidity.value),
-                          evaluated_wbgt=result.wbgt)
+                          evaluated_wbgt=result.wbgt,
+                          evaluated_di=result.di)
         return {"result": result, "reference": reference, "health": health}
     coordinator=DataUpdateCoordinator(hass,_LOGGER,name=f"{DOMAIN}_{entry.entry_id}",
         update_method=update,update_interval=timedelta(seconds=15))

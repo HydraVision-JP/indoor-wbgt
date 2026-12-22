@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 from datetime import timedelta
 from math import isfinite, ceil
-from decimal import Decimal
+from decimal import Decimal, ROUND_HALF_UP
 
 # HydraVision code is MIT licensed. The 340 values in TABLE are excluded.
 # Source: Japanese Society of Biometeorology, Ver. 4 (2022), p. 15, Fig. 3.
@@ -42,6 +42,16 @@ class Result:
     wbgt: int | None
     status: str
     guideline: str
+    di: float | None = None
+
+
+def discomfort_index(celsius, humidity):
+    """Japanese DI, before WBGT table rounding."""
+    t, h = Decimal(str(celsius)), Decimal(str(humidity))
+    di = Decimal("0.81") * t + h / 100 * (Decimal("0.99") * t - Decimal("14.3")) + Decimal("46.3")
+    return float(di.quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))
+
+
 def numeric(value):
     try:
         if isinstance(value,bool): return None
@@ -92,6 +102,9 @@ class StartupCheck:
             ) if ok}
             self.ready = temp_ok and rh_ok
         result = evaluate(t, h, cfg, connected, applicable)
+        # Range status is useful immediately, but restored readings cannot supply DI.
+        if not self.ready and result.status == "outside_range":
+            return Result(None, result.status, result.guideline)
         if self.ready or result.status != "valid":
             return result
         status = "stale" if (now - self.started).total_seconds() >= timeout else "waiting"
@@ -112,7 +125,10 @@ def evaluate(t,h,cfg,connected=True,applicable=True):
     elif tv<21 or hv<20: status="outside_range"
     w=TABLE[ceil(tv)-21][ceil((hv-20)/5)] if status=="valid" else None
     guideline="not_assessed" if w is None else "danger" if w>=31 else "severe_warning" if w>=28 else "warning" if w>=25 else "caution"
-    return Result(w,status,guideline)
+    di = None
+    if status in ("valid", "outside_range") and tv >= -273.15:
+        di = discomfort_index(tv, hv)
+    return Result(w, status, guideline, di)
 
 
 def input_health(key, reading, timeout, confirmed):

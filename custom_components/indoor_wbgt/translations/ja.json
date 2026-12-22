@@ -62,6 +62,9 @@
   },
   "entity": {
     "sensor": {
+      "di": {
+        "name": "不快指数（DI）"
+      },
       "wbgt": {
         "name": "推定WBGT"
       },

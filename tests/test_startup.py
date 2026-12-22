@@ -27,6 +27,14 @@ class StartupTests(unittest.TestCase):
             self.assertEqual((result.guideline, result.wbgt), ("not_assessed", None))
         return result.status, reference
 
+    def test_di_requires_two_new_reports_even_outside_wbgt_range(self):
+        for t in (17, 28):
+            gate = StartupCheck(self.start)
+            for seconds, age, ready in [(0, 0, False), (10, 10, False), (20, 0, True)]:
+                result = gate.evaluate(self.start + timedelta(seconds=seconds),
+                                       Reading(t, "°C", 0), Reading(50, "%", age), {"timeout": 900})
+                self.assertEqual(result.di is not None, ready)
+
     def test_replay_and_timeout_without_reference(self):
         self.assertEqual(self.poll(0), ("waiting", None))
         self.assertEqual(self.poll(886), ("waiting", None))

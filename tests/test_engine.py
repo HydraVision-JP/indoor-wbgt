@@ -41,4 +41,29 @@ class EngineTests(unittest.TestCase):
         self.assertFalse(settings_valid({"timeout":900.5}))
         self.assertTrue(settings_valid({"timeout":86400}))
         self.assertFalse(settings_valid({"timeout":86401}))
-if __name__=="__main__": unittest.main()
+
+
+class DiscomfortTests(unittest.TestCase):
+    def test_japanese_di_before_table_rounding(self):
+        for t, rh, unit, expected in [
+            (28, 70, "°C", 78.4), (82.4, 70, "°F", 78.4),
+            (17.4, 37.4, "°C", 61.5), (30, 10, "°C", 72.1),
+            (25, 0, "°C", 66.6), (40, 100, "°C", 104.0),
+        ]:
+            with self.subTest(t=t, rh=rh):
+                result = evaluate(Reading(t, unit, 0), Reading(rh, "%", 0), DEFAULTS)
+                self.assertEqual(result.di, expected)
+
+    def test_di_suppressed(self):
+        for t, h, connected, applicable in [
+            (41, 50, True, True), (28, 101, True, True), ("nan", 50, True, True),
+            (28, 50, False, True), (28, 50, True, False), ("unknown", 50, True, True),
+        ]:
+            self.assertIsNone(evaluate(Reading(t, "°C", 0), Reading(h, "%", 0),
+                                       DEFAULTS, connected, applicable).di)
+        for h in (Reading(50, "%", 900), Reading(50, "g", 0)):
+            self.assertIsNone(evaluate(Reading(17, "°C", 0), h, DEFAULTS).di)
+
+
+if __name__ == "__main__":
+    unittest.main()

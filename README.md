@@ -1,6 +1,6 @@
 # Indoor WBGT Monitor
 
-**v1.0.0 · Home Assistant** · [Optional dashboard card / 専用カード（任意）](https://github.com/HydraVision-JP/indoor-wbgt-card)
+**v1.1.1 · Home Assistant** · [Optional dashboard card / 専用カード（任意）](https://github.com/HydraVision-JP/indoor-wbgt-card)
 
 Product support / 製品のお問い合わせ　[info@hydravision.jp](mailto:info@hydravision.jp)
 
@@ -8,17 +8,54 @@ At 31 °C, increasing relative humidity from 25% to 70% raises the estimated WBG
 
 室温が同じ31℃でも、相対湿度が25%から70%に上がると、推定WBGTは22（注意）から28（厳重警戒）に変わります。Home Assistantの温湿度センサーを使って、部屋ごとの違いを確認できます。
 
-Simulated readings on the optional card · 専用カードの表示例（模擬データ）
+Optional card with DI enabled (simulated data) / 不快指数を表示した専用カードの例（模擬データ）
 
-<img src="https://github.com/HydraVision-JP/indoor-wbgt-card/releases/download/v1.0.0/en-living-room.png" width="320" alt="Living room with a current estimate of 26 and a 24-hour peak of 27"> <img src="https://github.com/HydraVision-JP/indoor-wbgt-card/releases/download/v1.0.0/ja-living-room.png" width="320" alt="リビングの推定WBGTは26、過去24時間の最高値は27">
+<img src="https://github.com/HydraVision-JP/indoor-wbgt-card/releases/download/v1.1.1/en-living-room.png" width="320" alt="Living room with estimated WBGT 26, DI 80.6 (Hot) and a 24-hour peak of 27"> <img src="https://github.com/HydraVision-JP/indoor-wbgt-card/releases/download/v1.1.1/ja-living-room.png" width="320" alt="リビングの推定WBGTは26、不快指数は80.6（暑い）、過去24時間の最高値は27">
 
 HydraVision's own code is licensed under the MIT License. The 340 values in `engine.py` → `TABLE` are excluded. Keep `LICENSE` and [TABLE_TERMS.md](TABLE_TERMS.md) with the integration.
 
 自社開発コードにはMITライセンスを適用します。`engine.py` の `TABLE` 340点は対象外です。導入時は `LICENSE` と [TABLE_TERMS.md](TABLE_TERMS.md) を含む統合フォルダー全体をコピーしてください。
 
-The integration calculates WBGT locally and creates three entities per room for data status, guideline category and the estimated index. It needs no additional cloud account. The dashboard card is optional. There are no built-in alarms or appliance controls.
+The integration calculates WBGT locally and creates four entities per room for data status, guideline category, estimated WBGT and Discomfort Index (DI). It needs no additional cloud account. The dashboard card is optional. There are no built-in alarms or appliance controls.
+
+## Discomfort Index (DI)
+
+In Japan, the **Discomfort Index (DI)** is commonly used to describe how muggy the air feels, especially in summer. It combines air temperature and relative humidity into a single number with no unit. DI does not measure heat illness risk. Airflow, sunlight and individual differences can affect how you feel.
+
+After you update the integration and restart Home Assistant, each existing room gains a DI sensor automatically. Open the room’s device and select **Discomfort Index (DI)** to view its history. The card shows DI by default only when the Home Assistant country is set to Japan. You can turn it on or off in the card editor without affecting the sensor or its history. The gauge, categories and data status still refer to WBGT.
+
+The [formula commonly used in Japan](https://www.mlit.go.jp/common/001977880.pdf#page=11) uses temperature T in °C (converted from °F if needed) and relative humidity H in percent, before any WBGT table rounding.
+
+`DI = 0.81 × T + 0.01 × H × (0.99 × T − 14.3) + 46.3`
+
+At 28 °C and 70% RH, DI is **78.4**. The optional card adds “Slightly hot” as a guide to how this might feel. The sensor stays numeric. A fresh reading below 21 °C or 20% RH can still yield DI even when WBGT is outside the table. Avoid using a low DI to infer comfort in cold rooms. DI is withheld above 40 °C, when room conditions are inapplicable, or while either input is missing, invalid, stale or awaiting a new report after startup.
+
+## 不快指数（DI）
+
+**不快指数（DI）** は、気温と相対湿度から蒸し暑さの感じ方を表す、単位のない指標です。日本では特に夏の蒸し暑さの目安として使われています。風や日射、個人差で体感は変わります。熱中症の危険判定には使えません。
+
+統合を更新してHAを再起動すると、登録済みの部屋にも「不快指数（DI）」が追加されます。設定は不要です。各部屋のデバイスでこのセンサーを開くと履歴を確認できます。
+
+専用カードでは、Home Assistantの設置国が日本の場合のみ初期設定でDIを表示します。カードで表示をオフにしても、センサーの計算や履歴の記録には影響しません。ゲージ、区分、データ状態はWBGTを示します。
+
+上記の[日本で一般的な式](https://www.mlit.go.jp/common/001977880.pdf#page=11)で、WBGTの表引き前の室温T（°Fは°Cに換算）と相対湿度H（%）から計算します。室温28℃・相対湿度70%なら、センサーの値は **78.4** です。専用カードでは「やや暑い」と体感の目安も添えます。
+
+21℃未満や湿度20%未満でも新しい測定値があればDIを表示します。低温時の快適さはDIだけでは判断できません。室温40℃超、適用条件外、入力の欠損・異常・期限切れ、起動後に両方の報告がそろうまではDIを表示しません。
 
 ## Setup
+
+### Windows: open the configuration folder over Samba
+
+If you already have access to the configuration folder, skip to the installation steps.
+
+1. Connect the PC to the same trusted local network as Home Assistant. In Home Assistant OS, open **Settings → Apps → Samba share**. If needed, install [Samba share](https://github.com/home-assistant/addons/blob/master/samba/DOCS.md) and set a username and password under **Configuration**. Check that the `config` share is enabled and the app is running.
+2. Press **Win + E** to open File Explorer, then **Ctrl + L**. Enter `\\homeassistant.local\config` and press **Enter**. Substitute your own host name. Use two leading backslashes and omit `http://` and `:8123`.
+3. If Windows Security prompts you, enter the username and password configured in **Samba share**. These are separate from your Windows and Home Assistant sign-ins. If only an email field appears, choose **More choices → Use a different account** if available.
+4. If that option is missing, the name fails or you see system error 64, try the server’s IPv4 address in File Explorer. Replace the example address in `\\192.168.1.50\config` with the one shown under **Settings → System → Network**. If prompted, use the Samba credentials.
+
+Look for `configuration.yaml` to confirm you opened the right folder. After installation, check for `custom_components\indoor_wbgt\manifest.json` relative to this folder.
+
+### Install the integration
 
 Download the [integration ZIP](https://github.com/HydraVision-JP/indoor-wbgt/releases) and extract it.
 
@@ -35,7 +72,20 @@ This is an estimate, not a measured WBGT or a guarantee of safety. The four cate
 
 ## 日本語
 
-室内の温度と相対湿度から暑さ指数をローカルで推定し、部屋ごとにデータ状態、学会WBGT区分、推定WBGTを表示します。警報と機器制御は含みません。専用カードは任意です。
+室内の温度と相対湿度から暑さ指数をローカルで推定し、部屋ごとにデータ状態、学会WBGT区分、推定WBGT、不快指数（DI）を表示します。警報と機器制御は含みません。専用カードは任意です。
+
+### WindowsからSambaで設定フォルダーを開く
+
+すでに設定フォルダーを開ける場合は、次の導入手順へ進んでください。
+
+1. PCをHome Assistantと同じ信頼できるローカルネットワークに接続します。Home Assistant OSの「設定 → アプリ → Samba share」を開きます。未導入なら[Samba share](https://github.com/home-assistant/addons/blob/master/samba/DOCS.md)をインストールし、「構成」でユーザー名とパスワードを設定します。`config` 共有が有効で、アプリが起動していることを確認します。
+2. **Windowsキー + E** でエクスプローラーを開き、**Ctrl + L** でアドレスバーを選択します。`\\homeassistant.local\config` のホスト名を自分の環境に合わせて入力し、Enterを押します。先頭はバックスラッシュ2本です。ブラウザ用の `http://` や `:8123` は付けません。
+3. Windowsセキュリティが表示されたら、**Samba shareで設定したユーザー名とパスワード**を入力します。WindowsやHome Assistantのログイン情報とは別です。メールアドレス欄しか表示されない場合は「その他 → 別のアカウントを使用する」があれば選びます。
+4. 「その他」がない場合や、ホスト名で開けない場合、システムエラー64が出た場合は、IPv4アドレスで試します。Home Assistantの「設定 → システム → ネットワーク」で確認し、例の `\\192.168.1.50\config` の数字部分を置き換えてエクスプローラーに入力します。認証を求められたらSambaの情報を使います。
+
+`configuration.yaml` が見えれば設定フォルダーです。導入後は、このフォルダーを起点に `custom_components\indoor_wbgt\manifest.json` があることを確認します。
+
+### 統合の導入
 
 [統合のZIP](https://github.com/HydraVision-JP/indoor-wbgt/releases)をダウンロードして展開します。
 
